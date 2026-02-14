@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>By: Royant ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Pétalos flotantes -->
+    <div id="petals"></div>
+
+    <!-- Control de música -->
+    <div class="music-control" id="musicControl">
+        <span class="music-icon">🎵</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Para BanAna ❤️ </h1>
+            <p class="subtitle">De tu supernovio programador :3 </p>
+        </header>
+
+        <!-- Contador de tiempo juntos -->
+        <div class="time-together">
+            <h2>Nuestro Tiempo Juntos</h2>
+            <div class="time-display" id="timeDisplay">
+                <!-- Se llenará con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Introducción del juego -->
+        <div class="game-intro" id="gameIntro">
+            <p>He preparado algo chato para ti</p>
+            <p>Cada corazoncito esconde el por qué te amo y eres muy especial para mí</p>
+            <p>Toca cada corazon para leerlos ❤️</p>
+            <button class="start-btn" id="startBtn">Fuimono</button>
+        </div>
+
+        <!-- Área de juego -->
+        <div class="game-area" id="gameArea">
+            <div class="hearts-grid" id="heartsGrid">
+                <!-- Se llenará con JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje final -->
+    <div class="final-message" id="finalMessage">
+        <div class="final-content">
+            <h2>Te Amo ❤️</h2>
+            <p>Gracias por estar conmigo a pesar de todo, eres lo más importante que tengo no me dejes nunca jaja :,</p>
+            <p>Eres mi amor, mi mejor amiga, mi todo, Feliz San Valentín BB.</p>
+            <p style="font-size: 2rem; margin-top: 20px;">💕</p>
+        </div>
+    </div>
+
+    <!-- Audio de fondo -->
+    <audio id="bgMusic" loop preload="auto">
+        <!-- Música romántica instrumental -->
+        <source src="https://cdn.freesound.org/previews/672/672130_3797507-lq.mp3" type="audio/mpeg">
+        <!-- Alternativa si la primera no funciona -->
+        <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Mensajes en los corazones (PERSONALIZA ESTOS MENSAJES)
+        const messages = [
+            "Eres mi inspiración para todo",
+            "Tus cachetotes y tus ojitos son muy hermosos",
+            "Tus abrazos son mi lugar favorito en el mundo",
+            "Admiro tu fuerza y tus ganas de que lo nuestro funcione",
+            "Contigo, me olvido de todo lo malo",
+            "Eres la razón por la que creo en el amor verdadero",
+            "Me haces querer ser mejor persona cada día",
+            "Escuchar tu risa me hace muy feliz",
+            "Amo cada pequeña cosa que haces",
+            "Gracias por amarme tal como soy"
+        ];
+
+        // PERSONALIZA ESTA FECHA con el día en que comenzaron su relación
+        const startDate = new Date('2022-04-09'); // Formato: 'YYYY-MM-DD'
+
+        // Configuración de música
+        const bgMusic = document.getElementById('bgMusic');
+        const musicControl = document.getElementById('musicControl');
+        let isPlaying = false;
+        
+        // Establecer volumen inicial
+        bgMusic.volume = 0.4;
+
+        // Crear pétalos flotantes
+        function createPetals() {
+            const petalsContainer = document.getElementById('petals');
+            for (let i = 0; i < 20; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                petal.style.animationDelay = Math.random() * 5 + 's';
+                petalsContainer.appendChild(petal);
+            }
+        }
+
+        // Actualizar contador de tiempo
+        function updateTimeCounter() {
+            const now = new Date();
+            const diff = now - startDate;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            const timeDisplay = document.getElementById('timeDisplay');
+            timeDisplay.innerHTML = `
+                <div class="time-unit">
+                    <span class="time-number">${days}</span>
+                    <span class="time-label">Días</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-number">${hours}</span>
+                    <span class="time-label">Horas</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-number">${minutes}</span>
+                    <span class="time-label">Minutos</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-number">${seconds}</span>
+                    <span class="time-label">Segundos</span>
+                </div>
+            `;
+        }
+
+        // Crear tarjetas de corazones
+        function createHeartCards() {
+            const heartsGrid = document.getElementById('heartsGrid');
+            messages.forEach((message, index) => {
+                const card = document.createElement('div');
+                card.classList.add('heart-card');
+                card.innerHTML = `
+                    <div class="heart-icon">💖</div>
+                    <div class="heart-message">${message}</div>
+                `;
+                card.addEventListener('click', () => revealMessage(card, index));
+                heartsGrid.appendChild(card);
+            });
+        }
+
+        // Revelar mensaje
+        let revealedCount = 0;
+        function revealMessage(card, index) {
+            if (!card.classList.contains('revealed')) {
+                card.classList.add('revealed');
+                revealedCount++;
+
+                if (revealedCount === messages.length) {
+                    setTimeout(() => {
+                        document.getElementById('finalMessage').classList.add('active');
+                    }, 1000);
+                }
+            }
+        }
+
+        // Función para reproducir música
+        function playMusic() {
+            bgMusic.play()
+                .then(() => {
+                    isPlaying = true;
+                    musicControl.querySelector('.music-icon').textContent = '🔊';
+                    console.log('Música iniciada correctamente');
+                })
+                .catch((error) => {
+                    console.log('No se pudo reproducir automáticamente:', error);
+                    isPlaying = false;
+                    musicControl.querySelector('.music-icon').textContent = '🎵';
+                });
+        }
+
+        // Función para pausar música
+        function pauseMusic() {
+            bgMusic.pause();
+            isPlaying = false;
+            musicControl.querySelector('.music-icon').textContent = '🎵';
+        }
+
+        // Control de música - click en el botón
+        musicControl.addEventListener('click', () => {
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+        });
+
+        // Botón de inicio
+        document.getElementById('startBtn').addEventListener('click', () => {
+            document.getElementById('gameIntro').style.display = 'none';
+            document.getElementById('gameArea').classList.add('active');
+            
+            // Intentar reproducir música cuando el usuario hace click
+            playMusic();
+        });
+
+        // Cerrar mensaje final al hacer clic fuera
+        document.getElementById('finalMessage').addEventListener('click', (e) => {
+            if (e.target.id === 'finalMessage') {
+                document.getElementById('finalMessage').classList.remove('active');
+            }
+        });
+
+        // Inicializar
+        createPetals();
+        createHeartCards();
+        updateTimeCounter();
+        setInterval(updateTimeCounter, 1000);
+
+        // Precargar el audio
+        bgMusic.load();
+    </script>
+</body>
+</html>
